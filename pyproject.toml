@@ -1,0 +1,17 @@
+[project]
+name = "pve-spec-query"
+version = "0.1.0"
+description = "MCP server for querying the Proxmox VE REST API specification"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=2.3,<3",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+pve-spec-query = "pve_spec_query:mcp.run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
