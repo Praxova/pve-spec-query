@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 pve-spec-query MCP Server
 
@@ -514,11 +513,3 @@ async def search_parameters(params: SearchSchemaInput) -> str:
         )
 
     return "\n".join(lines)
-
-
-# ---------------------------------------------------------------------------
-# Entry point
-# ---------------------------------------------------------------------------
-
-if __name__ == "__main__":
-    mcp.run(transport="stdio")

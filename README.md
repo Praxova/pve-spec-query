@@ -8,8 +8,8 @@ Same pattern as `horizon-spec-query`: the official Proxmox API schema (`source.j
 
 ### Data Sources
 
-- **`pve-api-schema.json`** — The canonical Proxmox VE API schema (parsed from the official `apidoc.js`), containing all 480 endpoints with full parameter schemas, return types, and permission requirements.
-- **`docs/`** — Pre-generated hierarchical markdown documentation, split by domain and sub-domain for targeted retrieval.
+- **`pve_spec_query/pve-api-schema.json`** — The canonical Proxmox VE API schema (parsed from the official `apidoc.js`), containing all 480 endpoints with full parameter schemas, return types, and permission requirements.
+- **`pve_spec_query/docs/`** — Pre-generated hierarchical markdown documentation, split by domain and sub-domain for targeted retrieval.
 
 ### Tools
 
@@ -24,15 +24,25 @@ Same pattern as `horizon-spec-query`: the official Proxmox API schema (`source.j
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+. Dependencies (MCP Python SDK 2.x) are pinned in `uv.lock`.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
 
-### Run standalone
+### Run without cloning
+
+```bash
+uvx --from git+https://github.com/Praxova/pve-spec-query pve-spec-query
+```
+
+The schema and docs ship inside the package. `uvx` resolves dependencies from the version ranges in `pyproject.toml`; it does not use `uv.lock`.
+
+### Run from a checkout
 
 ```bash
 git clone https://github.com/Praxova/pve-spec-query.git
 cd pve-spec-query
-uv run python pve_spec_query.py
+uv run --frozen pve-spec-query
 ```
+
+This uses the dependency versions (MCP Python SDK 2.x) pinned in `uv.lock`. `uv run --frozen python -m pve_spec_query` is equivalent.
 
 ### MCP client config (Claude Code, Claude Desktop, Agora)
 
@@ -40,21 +50,28 @@ uv run python pve_spec_query.py
 {
   "mcpServers": {
     "pve-spec-query": {
-      "command": "uv",
+      "command": "uvx",
       "args": [
-        "run", "--frozen", "--quiet",
-        "--directory", "/path/to/pve-spec-query",
-        "python", "pve_spec_query.py"
+        "--from", "git+https://github.com/Praxova/pve-spec-query",
+        "pve-spec-query"
       ]
     }
   }
 }
 ```
 
-For a Claude Code project `.mcp.json`, a sibling checkout keeps the path portable across contributors:
-`"--directory", "${CLAUDE_PROJECT_DIR:-.}/../pve-spec-query"`.
+To run a local checkout instead (for example, while changing the server), use:
 
-`PVE_SCHEMA_PATH` and `PVE_DOCS_PATH` override the bundled `pve-api-schema.json` and `docs/` if you need a different Proxmox VE version.
+```json
+"command": "uv",
+"args": [
+  "run", "--frozen", "--quiet",
+  "--directory", "/path/to/pve-spec-query",
+  "pve-spec-query"
+]
+```
+
+`PVE_SCHEMA_PATH` and `PVE_DOCS_PATH` override the bundled schema and docs if you need a different Proxmox VE version.
 
 ## Schema Coverage
 
